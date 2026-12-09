@@ -109,10 +109,11 @@ describe("PATCH /api/admin/users/:businessId/reset-password", () => {
   });
 
   it("gera senha aleatória de 10 caracteres, grava só o hash e cancela código pendente", async () => {
-    const u = doc();
+    const u = doc({ passkeys: [{ credentialId: "x" }] });
     User.findOne.mockResolvedValue(u);
     const r = await request(app).patch("/api/admin/users/AAAA1111/reset-password").set(ADMIN);
     expect(r.status).toBe(200);
+    expect(u.passkeys).toEqual([]); // digitais antigas deixam de valer
     expect(r.body.tempPassword).toMatch(/^[A-Za-z2-9]{10}$/);
     expect(r.body.tempPassword).not.toMatch(/[0OlI1]/);
     expect(u.setPassword).toHaveBeenCalledWith(r.body.tempPassword);

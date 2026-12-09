@@ -11,4 +11,13 @@ router.get("/verify", protect, ctrl.verifyToken); // GET  /api/auth/verify (prot
 router.get("/me", protect, ctrl.getMe); // GET  /api/auth/me (protegida)
 router.post("/refresh", ctrl.refreshToken); // POST /api/auth/refresh
 
+// Login com a digital (passkeys / WebAuthn) — opcional
+const pk = require("../controllers/passkeyController");
+router.post("/passkey/register/options", protect, pk.registerOptions);
+router.post("/passkey/register/verify",  protect, pk.registerVerify);
+router.post("/passkey/login/options",    pk.loginOptions);  // pública
+router.post("/passkey/login/verify",     pk.loginVerify);   // pública
+router.get("/passkey",                   protect, pk.list);
+router.post("/passkey/remove",           protect, pk.remove);
+
 module.exports = router;

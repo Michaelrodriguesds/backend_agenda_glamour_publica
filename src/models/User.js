@@ -22,6 +22,19 @@ const serviceSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Digitais (passkeys) ativadas pelo usuário: só a chave PÚBLICA fica aqui.
+const passkeySchema = new mongoose.Schema(
+  {
+    credentialId: { type: String, required: true },
+    publicKey: { type: String, required: true }, // base64url
+    counter: { type: Number, default: 0 },
+    transports: { type: [String], default: [] },
+    label: { type: String, default: "" },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const businessConfigSchema = new mongoose.Schema(
   {
     businessName: { type: String, trim: true, default: "" },
@@ -96,11 +109,15 @@ const userSchema = new mongoose.Schema(
       type: businessConfigSchema,
       default: () => ({}),
     },
+
+    // Login com a digital (WebAuthn) — opcional
+    passkeys: { type: [passkeySchema], default: [] },
   },
   { timestamps: true }
 );
 
 userSchema.index({ planStatus: 1 });
+userSchema.index({ "passkeys.credentialId": 1 });
 
 // ── Senha ───────────────────────────────────────────────────────
 userSchema.methods.setPassword = async function (plainPassword) {
@@ -164,6 +181,7 @@ userSchema.set("toJSON", {
     delete ret.resetCodeHash;
     delete ret.resetCodeExpires;
     delete ret.resetAttempts;
+    delete ret.passkeys;
     delete ret.__v;
     return ret;
   },

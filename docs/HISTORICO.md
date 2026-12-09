@@ -9,12 +9,31 @@ a sua realidade**: serviços, locais, cor, nome e prazos próprios.
 
 | Data | Versão | O que mudou | Onde |
 | --- | --- | --- | --- |
+| 08/12/2026 | 2.4 | Login com a digital no site/app instalado pelo navegador (passkeys): servidor guarda só a chave pública | Backend + App |
 | 17/11/2026 | 2.3.1 | Novo ícone de agenda (calendário) no site, no app instalado, no Android e na loja; nome "BelaAgenda" na aba do navegador | App |
 | 17/11/2026 | 2.3 | Painel admin: excluir usuário inativo (com todos os dados) e gerar senha temporária quando o e-mail de recuperação não chega | Backend |
 | 09/11/2026 | 2.2.1 | Corrige números do calendário invisíveis no estilo Claro; seletores de data/hora seguem o estilo; texto fraco do estilo Rosa mais legível | App |
 | 07/11/2026 | 2.2 | Relatos de erro/melhoria dos usuários para o admin, aviso de manutenção/atualização para todos, botão Sair no painel | Backend + App |
 | 06/11/2026 | 2.1 | Desempenho, layout para tablet/PC, estilos com a cor da marca, aba Clientes & Marketing, testes automáticos | Backend + App |
 | — | 2.0 | Versão multi-negócio: cadastro, teste grátis, bloqueio e liberação manual, configuração do negócio | Backend + App |
+
+---
+
+## 2.4 — 08/12/2026 (backend)
+
+**Login com a digital (passkeys / WebAuthn).** Novas rotas em `/api/auth/passkey/*`
+(cadastrar, entrar, listar, remover). Só a **chave pública** fica no banco
+(`passkeys` no usuário, até 5 aparelhos); nenhuma senha é guardada no aparelho.
+O desafio é assinado e vale 5 min, uma única vez. A digital é sempre exigida
+(`userVerification: required`). Redefinir a senha (código por e-mail ou senha
+temporária do admin) apaga as digitais cadastradas.
+
+**Variáveis no Render:** `WEBAUTHN_RP_ID` (domínio do site, ex.: `agendaglamour.netlify.app`)
+e `WEBAUTHN_ORIGINS` (endereço completo, ex.: `https://agendaglamour.netlify.app`).
+Se o endereço do site mudar, ajuste as duas — digitais antigas deixam de valer.
+
+**Testes:** 22 novos (`test/passkey.test.js`, com leitor de digital simulado):
+site falso, digital não conferida, replay, aparelho clonado, desafio trocado etc.
 
 ---
 

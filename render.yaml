@@ -21,6 +21,10 @@ services:
         sync: false          # chave do Resend (e-mail de recuperação de senha)
       - key: EMAIL_FROM
         value: "BelaAgenda <onboarding@resend.dev>"
+      - key: WEBAUTHN_RP_ID
+        value: agendaglamour.netlify.app           # domínio do site (login com digital)
+      - key: WEBAUTHN_ORIGINS
+        value: https://agendaglamour.netlify.app   # endereço do site
       - key: WORK_START
         value: "7"
       - key: WORK_END

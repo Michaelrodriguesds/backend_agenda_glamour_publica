@@ -51,6 +51,8 @@ const resetLimiter  = rateLimit({ ...limiterBase, windowMs: 15 * 60 * 1000, max:
   message: tooMany("Muitas tentativas. Aguarde 15 minutos.") });
 const feedbackLimiter = rateLimit({ ...limiterBase, windowMs: 60 * 60 * 1000, max: 10,
   message: tooMany("Você já enviou vários relatos. Tente novamente mais tarde.") });
+const passkeyLimiter = rateLimit({ ...limiterBase, windowMs: 15 * 60 * 1000, max: 40,
+  message: tooMany("Muitas tentativas com a digital. Aguarde 15 minutos.") });
 const adminLimiter  = rateLimit({ ...limiterBase, windowMs: 15 * 60 * 1000, max: 300,
   message: tooMany("Muitas requisições ao painel. Aguarde.") });
 
@@ -72,6 +74,8 @@ app.post("/api/auth/login",           loginLimiter);
 app.post("/api/auth/register",        registerLimiter);
 app.post("/api/auth/forgot-password", forgotLimiter);
 app.post("/api/auth/reset-password",  resetLimiter);
+app.post("/api/auth/passkey/login/options", passkeyLimiter);
+app.post("/api/auth/passkey/login/verify",  passkeyLimiter);
 app.use("/api/admin",                 adminLimiter);
 app.post("/api/feedback",             feedbackLimiter);
 

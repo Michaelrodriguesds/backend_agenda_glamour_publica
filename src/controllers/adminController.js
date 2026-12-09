@@ -128,6 +128,7 @@ exports.resetPassword = async (req, res) => {
 
     const temp = tempPassword();
     await user.setPassword(temp);
+    user.passkeys = []; // senha temporária: as digitais antigas deixam de valer
     user.resetCodeHash = null;
     user.resetCodeExpires = null;
     user.resetAttempts = 0;
